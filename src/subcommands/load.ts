@@ -238,7 +238,7 @@ loadCommand.action(async (modelKeyArg, options: LoadCommandOptions) => {
       const estimate = await (
         model.type === "llm" ? client.llm : client.embedding
       ).estimateResourcesUsage(model.modelKey, loadConfig, {
-        deviceIdentifier: model.deviceIdentifier !== null ? model.deviceIdentifier : undefined,
+        deviceIdentifier: model.deviceIdentifier ?? null,
       });
       printEstimatedResourceUsage(model, loadConfig.contextLength, gpu, estimate, logger);
       return;
@@ -336,7 +336,7 @@ loadCommand.action(async (modelKeyArg, options: LoadCommandOptions) => {
     const estimate = await (
       model.type === "llm" ? client.llm : client.embedding
     ).estimateResourcesUsage(model.modelKey, loadConfig, {
-      deviceIdentifier: model.deviceIdentifier !== null ? model.deviceIdentifier : undefined,
+      deviceIdentifier: model.deviceIdentifier ?? null,
     });
     printEstimatedResourceUsage(model, loadConfig.contextLength, gpu, estimate, logger);
     return;
@@ -390,7 +390,7 @@ async function selectModel({
           return options.map(option => {
             const model = models[option.index];
             const deviceLabel = getDeviceLabel({
-              deviceIdentifier: model.deviceIdentifier !== null ? model.deviceIdentifier : undefined,
+              deviceIdentifier: model.deviceIdentifier ?? null,
               deviceNameLookup,
             });
             const deviceSuffix = chalk.dim(` · ${deviceLabel}`);
@@ -444,7 +444,7 @@ async function loadModel(
       signal: abortController.signal,
       config,
       identifier,
-      deviceIdentifier: model.deviceIdentifier !== null ? model.deviceIdentifier : undefined,
+      deviceIdentifier: model.deviceIdentifier ?? null,
     });
   } finally {
     process.removeListener("SIGINT", sigintListener);
