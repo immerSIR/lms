@@ -7,7 +7,7 @@ export interface DeviceNameLookup {
 }
 
 interface GetDeviceLabelOpts {
-  deviceIdentifier: string | null;
+  deviceIdentifier: string | undefined;
   deviceNameLookup: DeviceNameLookup;
 }
 
@@ -35,7 +35,7 @@ export async function getDeviceNameLookup(
 }
 
 export function getDeviceLabel({ deviceIdentifier, deviceNameLookup }: GetDeviceLabelOpts): string {
-  if (deviceIdentifier === null) {
+  if (deviceIdentifier === undefined) {
     if (deviceNameLookup.localDeviceName !== null) {
       return deviceNameLookup.localDeviceName;
     }
