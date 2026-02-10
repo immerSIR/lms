@@ -16,6 +16,23 @@ type LinkStatusCommandOptions = OptionValues &
 
 type LinkSetDeviceNameCommandOptions = OptionValues & CreateClientArgs & LogLevelArgs;
 
+const linkLoaderFrames = ["● ○ ○ ○", "○ ● ○ ○", "○ ○ ● ○", "○ ○ ○ ●", "○ ○ ● ○", "○ ● ○ ○"];
+
+const startLinkLoader = (intervalMs = 120) => {
+  let frameIndex = 0;
+  const timer = setInterval(() => {
+    const frame = linkLoaderFrames[frameIndex];
+    frameIndex = (frameIndex + 1) % linkLoaderFrames.length;
+    process.stdout.write(`\r${frame}`);
+  }, intervalMs);
+
+  return () => {
+    clearInterval(timer);
+    // Clear the loader line from the terminal
+    process.stdout.write("\r\x1B[K");
+  };
+};
+
 const up = new Command<[], LinkUpCommandOptions>()
   .name("up")
   .description("Enable and start LM Link");
@@ -40,7 +57,12 @@ up.action(async function () {
     result = { peers: currentStatus.peers };
   } else {
     // Start LM Link
-    result = await client.repository.lmLink.up();
+    const stopLoader = startLinkLoader();
+    try {
+      result = await client.repository.lmLink.up();
+    } finally {
+      stopLoader();
+    }
   }
 
   // Determine message based on previous state
